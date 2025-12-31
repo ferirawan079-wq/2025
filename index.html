@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countdown Menuju 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c2e, #1a1a3e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        header {
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+            background: linear-gradient(to right, #ff0080, #00ffcc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            margin-bottom: 30px;
+        }
+        
+        .countdown-container {
+            background: rgba(10, 10, 40, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 247, 255, 0.3);
+            max-width: 800px;
+        }
+        
+        .countdown-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #00ffcc;
+        }
+        
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .countdown-box {
+            background: rgba(20, 20, 60, 0.9);
+            border-radius: 15px;
+            padding: 25px 15px;
+            min-width: 140px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .countdown-box:hover {
+            transform: translateY(-10px);
+        }
+        
+        .countdown-value {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: #00ffcc;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+            line-height: 1;
+        }
+        
+        .countdown-label {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .new-year-container {
+            display: none;
+            margin-top: 40px;
+            animation: fadeIn 2s ease;
+        }
+        
+        .new-year-title {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            animation: colorChange 3s infinite alternate, glow 2s infinite alternate;
+            text-shadow: 0 0 20px #ff0080;
+        }
+        
+        .year-2026 {
+            font-size: 8rem;
+            color: #ff0080;
+            text-shadow: 0 0 30px #ff0080;
+            margin: 20px 0;
+            animation: pulse 1.5s infinite alternate;
+        }
+        
+        .message {
+            font-size: 1.8rem;
+            color: #a0a0ff;
+            margin-top: 20px;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+        
+        .fireworks-button {
+            background: linear-gradient(to right, #ff0080, #00ffcc);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .fireworks-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Kembang api canvas */
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes colorChange {
+            0% { color: #ff0080; }
+            25% { color: #00ffcc; }
+            50% { color: #ffff00; }
+            75% { color: #00ffcc; }
+            100% { color: #ff0080; }
+        }
+        
+        @keyframes glow {
+            0% { text-shadow: 0 0 10px #ff0080; }
+            100% { text-shadow: 0 0 30px #00ffcc, 0 0 40px #00ffcc; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        /* Responsif */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .countdown-box {
+                min-width: 110px;
+                padding: 20px 10px;
+            }
+            
+            .countdown-value {
+                font-size: 3.5rem;
+            }
+            
+            .new-year-title {
+                font-size: 3.5rem;
+            }
+            
+            .year-2026 {
+                font-size: 5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .countdown {
+                gap: 15px;
+            }
+            
+            .countdown-box {
+                min-width: 80px;
+                padding: 15px 5px;
+            }
+            
+            .countdown-value {
+                font-size: 2.8rem;
+            }
+            
+            .new-year-title {
+                font-size: 2.5rem;
+            }
+            
+            .year-2026 {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworksCanvas"></canvas>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-clock"></i> Hitungan mundur Menuju 2026 | Kreasi:Fery</h1>
+            <p class="subtitle">Hitungan mundur menuju Tahun Baru 2026</p>
+        </header>
+        
+        <div class="countdown-container">
+            <h2 class="countdown-title">Waktu Tersisa Menuju 2026</h2>
+            <div class="countdown">
+                <div class="countdown-box">
+                    <div class="countdown-value" id="days">00</div>
+                    <div class="countdown-label">Hari</div>
+                </div>
+                <div class="countdown-box">
+                    <div class="countdown-value" id="hours">00</div>
+                    <div class="countdown-label">Jam</div>
+                </div>
+                <div class="countdown-box">
+                    <div class="countdown-value" id="minutes">00</div>
+                    <div class="countdown-label">Menit</div>
+                </div>
+                <div class="countdown-box">
+                    <div class="countdown-value" id="seconds">00</div>
+                    <div class="countdown-label">Detik</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="new-year-container" id="newYearContainer">
+            <h2 class="new-year-title">Selamat Tahun Baru</h2>
+            <div class="year-2026">2026</div>
+            <p class="message">
+                Semoga tahun 2026 membawa kebahagiaan, kesuksesan, dan pencapaian baru dalam hidup kalian!
+            </p>
+            <button class="fireworks-button" id="moreFireworks">
+                <i class="fas fa-fire"></i> Tampilkan Lebih Banyak Kembang Api
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Target tanggal: 1 Januari 2026
+        const targetDate = new Date('January 1, 2026 00:00:00').getTime();
+        
+        // Elemen countdown
+        const daysElement = document.getElementById('days');
+        const hoursElement = document.getElementById('hours');
+        const minutesElement = document.getElementById('minutes');
+        const secondsElement = document.getElementById('seconds');
+        const newYearContainer = document.getElementById('newYearContainer');
+        const moreFireworksButton = document.getElementById('moreFireworks');
+        
+        // Setup canvas untuk kembang api
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        // Array untuk menyimpan partikel kembang api
+        let fireworks = [];
+        let particles = [];
+        
+        // Kelas untuk partikel kembang api
+        class Particle {
+            constructor(x, y, color, velocity) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = velocity;
+                this.alpha = 1;
+                this.gravity = 0.01;
+                this.friction = 0.99;
+                this.size = Math.random() * 3 + 1;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            update() {
+                this.draw();
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.005;
+            }
+        }
+        
+        // Kelas untuk kembang api
+        class Firework {
+            constructor(x, y, targetX, targetY) {
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                this.velocity = { x: 0, y: 0 };
+                this.acceleration = { x: 0, y: 0 };
+                this.distance = Math.hypot(targetX - x, targetY - y);
+                this.speed = 5;
+                this.angle = Math.atan2(targetY - y, targetX - x);
+                this.velocity.x = Math.cos(this.angle) * this.speed;
+                this.velocity.y = Math.sin(this.angle) * this.speed;
+                this.trail = [];
+                this.trailLength = 5;
+                this.exploded = false;
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                
+                // Gambar jejak
+                for (let i = 0; i < this.trail.length; i++) {
+                    const trail = this.trail[i];
+                    ctx.beginPath();
+                    ctx.arc(trail.x, trail.y, 2 * (i / this.trail.length), 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = i / this.trail.length;
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+            
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+                
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                
+                // Cek jika sudah mencapai target
+                const distanceToTarget = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+                if (distanceToTarget < 10 && !this.exploded) {
+                    this.explode();
+                }
+                
+                this.draw();
+            }
+            
+            explode() {
+                this.exploded = true;
+                
+                // Buat partikel ledakan
+                const particleCount = 100;
+                for (let i = 0; i < particleCount; i++) {
+                    const velocity = {
+                        x: (Math.random() - 0.5) * 5,
+                        y: (Math.random() - 0.5) * 5
+                    };
+                    particles.push(new Particle(this.x, this.y, this.color, velocity));
+                }
+            }
+        }
+        
+        // Fungsi untuk membuat kembang api baru
+        function createFirework() {
+            const startX = Math.random() * canvas.width;
+            const startY = canvas.height;
+            const targetX = Math.random() * canvas.width;
+            const targetY = Math.random() * (canvas.height / 2);
+            fireworks.push(new Firework(startX, startY, targetX, targetY));
+        }
+        
+        // Fungsi untuk animasi kembang api
+        function animateFireworks() {
+            ctx.fillStyle = 'rgba(10, 10, 40, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Update dan gambar semua partikel
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            
+            // Update dan gambar semua kembang api
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                fireworks[i].update();
+                if (fireworks[i].exploded) {
+                    fireworks.splice(i, 1);
+                }
+            }
+            
+            // Secara acak buat kembang api baru
+            if (Math.random() < 0.05) {
+                createFirework();
+            }
+            
+            requestAnimationFrame(animateFireworks);
+        }
+        
+        // Fungsi untuk memulai kembang api secara intensif
+        function startIntensiveFireworks() {
+            // Buat banyak kembang api sekaligus
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createFirework();
+                }, i * 100);
+            }
+        }
+        
+        // Update countdown setiap detik
+        const countdownInterval = setInterval(() => {
+            const now = new Date().getTime();
+            const timeRemaining = targetDate - now;
+            
+            // Jika waktu sudah mencapai target
+            if (timeRemaining <= 0) {
+                clearInterval(countdownInterval);
+                
+                // Tampilkan animasi Selamat Tahun Baru
+                newYearContainer.style.display = 'block';
+                
+                // Mulai animasi kembang api intensif
+                startIntensiveFireworks();
+                
+                // Update teks menjadi 0
+                daysElement.textContent = '00';
+                hoursElement.textContent = '00';
+                minutesElement.textContent = '00';
+                secondsElement.textContent = '00';
+                
+                return;
+            }
+            
+            // Hitung hari, jam, menit, detik
+            const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            // Update elemen HTML
+            daysElement.textContent = days < 10 ? `0${days}` : days;
+            hoursElement.textContent = hours < 10 ? `0${hours}` : hours;
+            minutesElement.textContent = minutes < 10 ? `0${minutes}` : minutes;
+            secondsElement.textContent = seconds < 10 ? `0${seconds}` : seconds;
+        }, 1000);
+        
+        // Mulai animasi kembang api (sedikit untuk background)
+        animateFireworks();
+        
+        // Event listener untuk tombol kembang api
+        moreFireworksButton.addEventListener('click', startIntensiveFireworks);
+        
+        // Update canvas size saat window di-resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        // Cek jika sudah mencapai 2026 saat halaman dimuat
+        if (new Date().getTime() >= targetDate) {
+            clearInterval(countdownInterval);
+            newYearContainer.style.display = 'block';
+            daysElement.textContent = '00';
+            hoursElement.textContent = '00';
+            minutesElement.textContent = '00';
+            secondsElement.textContent = '00';
+            startIntensiveFireworks();
+        }
+    </script>
+</body>
+</html>
